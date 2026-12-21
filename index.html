@@ -6,16 +6,13 @@
 <title>동네딜 영업관리 지도</title>
 <!-- VWorld API 키: 키를 발급받을 때 등록한 도메인(주소)에서 열어야 동작해요 -->
 <script src="https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=E17E242F-B426-4742-8BC1-45C8155B936D"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root{--bg:#EEF4FF;--road:#DCE8FF;--ink:#14305E;--sheet:#FBFDFF;--line:#D3E2FA;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1E3D;--road:#1C3566;--ink:#E6EFFF;--sheet:#16294F;--line:#274678}}
 :root[data-theme="dark"]{--bg:#0F1E3D;--road:#1C3566;--ink:#E6EFFF;--sheet:#16294F;--line:#274678}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
 .chip{border:0;border-radius:99px;padding:7px 13px;font:inherit;font-size:14px;background:var(--sheet);color:var(--ink);box-shadow:0 2px 0 var(--line);cursor:pointer}
 .chip.on{background:#3B82F6;color:#fff}
 .chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4D96FF;outline-offset:2px}
@@ -60,7 +57,7 @@ textarea{resize:vertical;min-height:84px}
 .ph .t img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;cursor:pointer}
 .ph .x{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border:0;border-radius:50%;background:#1D4ED8;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
 .lb2{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
-.lb2 span{display:block;transform:translate(-50%,-100%);font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-size:14px;color:#2B2140;text-shadow:0 0 3px #fff,0 0 5px #fff}
+.lb2 span{display:block;transform:translate(-50%,-100%);font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:14px;color:#2B2140;text-shadow:0 0 3px #fff,0 0 5px #fff}
 .lb2.lb3 span{background:#2563EB;color:#fff;border-radius:99px;padding:3px 10px;margin-top:-26px;font-size:13px;text-shadow:none;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 
 #ssheet{z-index:14;max-height:86%}
@@ -99,6 +96,15 @@ textarea{resize:vertical;min-height:84px}
 details.dd{margin-top:8px;border:2px solid var(--line);border-radius:12px;padding:8px 10px}details.dd summary{cursor:pointer}
 #lg{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#lg[hidden]{display:none}
 .lgc{background:var(--sheet);border-radius:22px;padding:28px 22px;max-width:340px;width:100%;box-shadow:0 4px 0 var(--line);text-align:center}.lgc b{font-weight:400;font-size:24px}.lgc p{font-size:14px;margin:12px 0 4px}
+
+:root{--mw:380px}
+#mg{left:auto;width:var(--mw);box-shadow:-3px 0 0 var(--line)}
+body.mgo #fab{display:none}body.mgo #zoom{right:calc(var(--mw) + 12px)}body.mgo #sb{right:calc(var(--mw) + 96px)}
+body.mgo #ssheet{left:auto;right:0;width:var(--mw);top:0;max-height:none;border-radius:0}
+@media (max-width:700px){#mg{left:0;width:auto;top:auto;height:56%;border-radius:22px 22px 0 0;box-shadow:0 -3px 0 var(--line)}
+body.mgo #zoom{right:12px}body.mgo #sb{right:96px}body.mgo #ssheet{left:0;width:auto;top:auto;max-height:86%;border-radius:22px 22px 0 0}}
+.cd em.c{background:transparent;border:1px solid #2563EB;color:#2563EB;line-height:12px}.cd.on em.c{color:#fff;border-color:#fff}
+.mh b,.rb b,.lgc b,.h,.sg b{font-weight:700}
 </style>
 </head>
 <body>
@@ -544,7 +550,7 @@ function drawShops(){
  const box=$("slbl"),far=scene.camera.positionCartographic.height>1500,w=innerWidth,h=innerHeight;
  for(const x of SH){N(x);let v=SV.get(x.id);
   if(!v){v={pos:Cesium.Cartesian3.fromDegrees(x.lon,x.lat,(x.top||0)+6),el:null,on:false,nm:null};SV.set(x.id,v)}
-  const hid=(P.cat&&x.ct!==P.cat)||(P.st&&x.st!==P.st),p=far||hid?undefined:proj(v.pos);
+  const hid=(P.cat&&x.ct!==P.cat)||(P.st&&x.st!==P.st)||(P.gp&&x.gp!==P.gp),p=far||hid?undefined:proj(v.pos);
   if(!p||p.x<-120||p.x>w+120||p.y<-60||p.y>h+60){if(v.on){v.el.style.display="none";v.on=false}continue}
   if(!v.el){const el=document.createElement("div"),sp=document.createElement("span");el.className="lb2 lb3";el.appendChild(sp);box.appendChild(el);v.el=el}
   if(v.nm!==x.name){v.el.firstChild.textContent=x.name;v.nm=x.name}
@@ -584,7 +590,7 @@ function doSearch(){
 }
 $("qb").onclick=doSearch;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
-$("fab").onclick=()=>{$("mg").hidden=false;rMg()};
+$("fab").onclick=()=>mgs(1);
 $("mz").onclick=toggleMeasure;$("mu").onclick=undoMeasure;$("mr").onclick=resetMeasure;$("loc").onclick=goMe;
 $("zi").onclick=()=>{if(!scene){st("아직 3D 엔진이 준비되지 않았어요");return}if(scene)scene.camera.zoomIn(scene.camera.positionCartographic.height*.4)};
 $("zo").onclick=()=>{if(!scene){st("아직 3D 엔진이 준비되지 않았어요");return}if(scene)scene.camera.zoomOut(scene.camera.positionCartographic.height*.6)};
@@ -603,7 +609,7 @@ const IC={menu:p_("M4 6h16M4 12h16M4 18h16"),search:'<circle cx="11" cy="11" r="
  pin:p_("M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z")+'<circle cx="12" cy="10" r="3"/>',
  bell:p_("M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"),x:p_("M18 6L6 18M6 6l12 12"),
  clip:'<rect x="8" y="2" width="8" height="4" rx="1"/>'+p_("M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M9 14l2 2 4-4"),
- l:p_("M15 18l-6-6 6-6"),r:p_("M9 18l6-6-6-6"),clock:'<circle cx="12" cy="12" r="9"/>'+p_("M12 7v5l3 2")};
+ out:p_("M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"),l:p_("M15 18l-6-6 6-6"),r:p_("M9 18l6-6-6-6"),clock:'<circle cx="12" cy="12" r="9"/>'+p_("M12 7v5l3 2")};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const STS={n:["신규","#0EA5E9"],a:["정상 거래","#1D4ED8"],h:["보류","#6B93D6"],x:["거래 중단","#64748B"]};
 const IND=["음식점","카페","소매","미용","서비스","기타"],RS=["성사","진행중","보류","거절"],TY=["견적서","샘플","문의","기타"],LONG=30;
@@ -614,7 +620,7 @@ const fT=ts=>{const d=new Date(ts);return ds(d)+" "+pad(d.getHours())+":"+pad(d.
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const op=(a,v)=>a.map(c=>`<option ${c===v?"selected":""}>${c}</option>`).join("");
 let gll=null,tto;
-const P={tab:"s",q:"",cat:"",st:"",near:0,lg:0,dn:0,mo:new Date(),sel:td()};
+const P={pk:new Set(),pick:0,gp:"",tab:"s",q:"",cat:"",st:"",near:0,lg:0,dn:0,mo:new Date(),sel:td()};
 function N(x){if(!x.vs){x.vs=[];x.tk=[];x.st="n";x.ct="기타";x.per=0;x.nx="";x.cr=x.cr||x.ts||Date.now()}if(!x.ph)x.ph=[];return x}
 const A=()=>{SH.forEach(N);return SH};
 const lastV=x=>x.vs.length?ds(new Date(x.vs[0].ts)):"";
@@ -625,8 +631,8 @@ function toast(m,ms){const e=$("tt");e.textContent=m;e.classList.add("on");clear
 function rfr(){if(!$("mg").hidden)rMg()}
 function bindI(r){r.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>det(e.dataset.i))}
 // 거래처 추가 정보 입력칸 / 저장값
-function xf(x){x=x||{};return `<label>업종</label><select id="sc">${op(IND,x.ct||"기타")}</select><label>거래 상태</label><select id="ss">${Object.entries(STS).map(([k,v])=>`<option value="${k}" ${(x.st||"n")===k?"selected":""}>${v[0]}</option>`).join("")}</select><label>주소</label><input id="sa" maxlength="80" value="${esc(x.addr||"")}"><label>전화번호</label><input id="stl" type="tel" maxlength="20" value="${esc(x.tel||"")}"><label>담당자 이름</label><input id="so" maxlength="20" value="${esc(x.ow||"")}"><label>담당자 연락처</label><input id="sot" type="tel" maxlength="20" value="${esc(x.ot||"")}"><label>정기 방문 주기 (일, 0은 없음)</label><input id="sper" type="number" min="0" max="365" value="${x.per||0}"><label>다음 방문일</label><input id="snx" type="date" value="${esc(x.nx||"")}">`}
-function xs(x){return{vs:x&&x.vs||[],tk:x&&x.tk||[],cr:x&&x.cr||Date.now(),ct:$("sc").value,st:$("ss").value,addr:$("sa").value.trim(),tel:$("stl").value.trim(),ow:$("so").value.trim(),ot:$("sot").value.trim(),per:Math.max(0,+$("sper").value||0),nx:$("snx").value}}
+function xf(x){x=x||{};return `<label>업종</label><select id="sc">${op(IND,x.ct||"기타")}</select><label>거래 상태</label><select id="ss">${Object.entries(STS).map(([k,v])=>`<option value="${k}" ${(x.st||"n")===k?"selected":""}>${v[0]}</option>`).join("")}</select><label>주소</label><input id="sa" maxlength="80" value="${esc(x.addr||"")}"><label>전화번호</label><input id="stl" type="tel" maxlength="20" value="${esc(x.tel||"")}"><label>담당자 이름</label><input id="so" maxlength="20" value="${esc(x.ow||"")}"><label>담당자 연락처</label><input id="sot" type="tel" maxlength="20" value="${esc(x.ot||"")}"><label>그룹 (선택)</label><input id="sgp" list="gl" maxlength="20" placeholder="예: 강남 월요일 코스" value="${esc(x.gp||"")}"><datalist id="gl">${grps().map(g=>`<option value="${esc(g)}">`).join("")}</datalist><label>정기 방문 주기 (일, 0은 없음)</label><input id="sper" type="number" min="0" max="365" value="${x.per||0}"><label>다음 방문일</label><input id="snx" type="date" value="${esc(x.nx||"")}">`}
+function xs(x){return{vs:x&&x.vs||[],tk:x&&x.tk||[],cr:x&&x.cr||Date.now(),ct:$("sc").value,gp:$("sgp").value.trim(),st:$("ss").value,addr:$("sa").value.trim(),tel:$("stl").value.trim(),ow:$("so").value.trim(),ot:$("sot").value.trim(),per:Math.max(0,+$("sper").value||0),nx:$("snx").value}}
 // 알림 (앱이 열려 있을 때만)
 function chk(f){const t=td(),L=A(),o=L.filter(isOver).length,dd=L.filter(x=>x.nx===t&&x.st!=="x").length,tk=L.reduce((a,x)=>a+x.tk.filter(k=>!k.dn&&k.due&&k.due<=t).length,0),n=o+dd+tk,b=$("bd");
  if(b){b.textContent=n;b.hidden=!n}
@@ -641,7 +647,7 @@ function route(l){
  let o=org(),r=[],p=l.slice();
  while(p.length){let bi=0,bd=1e12;p.forEach((x,i)=>{const d=dm(x,o);if(d<bd){bd=d;bi=i}});const x=p.splice(bi,1)[0];r.push(x);o=x}
  mPts=(gll?[Cesium.Cartesian3.fromDegrees(gll.lon,gll.lat,2)]:[]).concat(r.map(x=>Cesium.Cartesian3.fromDegrees(x.lon,x.lat,2)));
- drawM();$("mg").hidden=true;closeShop();flyTo(Cesium.Cartesian3.fromDegrees(r[0].lon,r[0].lat,2),700);
+ drawM();if(innerWidth<=700)mgs(0);closeShop();flyTo(Cesium.Cartesian3.fromDegrees(r[0].lon,r[0].lat,2),700);
  toast("방문 순서: "+r.map(x=>x.name).join(" → "),6000);
 }
 // ---- 거래처 상세 (정보·방문 이력·후속 업무)
@@ -672,7 +678,7 @@ function det(id){
  ${x.vs.length?x.vs.slice(0,20).map(v=>`<div class="bx"><span class="sub">${fT(v.ts)} · ${esc(v.rs)}</span>${v.memo?`<div style="white-space:pre-wrap">${esc(v.memo)}</div>`:""}${v.re?`<div class="sub">반응·요청: ${esc(v.re)}</div>`:""}</div>`).join(""):'<p class="sub">아직 방문 기록이 없어요.</p>'}`;
  el.classList.add("open");$("sx").onclick=closeShop;
  el.querySelectorAll("img").forEach(i=>i.onclick=()=>showPhoto(i.src));
- $("dg").onclick=()=>{if(!booted){toast("3D 지도가 준비된 뒤에 쓸 수 있어요");return}$("mg").hidden=true;closeShop();pinPos=Cesium.Cartesian3.fromDegrees(x.lon,x.lat,(x.top||0)+2);dirty=true;flyTo(Cesium.Cartesian3.fromDegrees(x.lon,x.lat,2),180)};
+ $("dg").onclick=()=>{if(!booted){toast("3D 지도가 준비된 뒤에 쓸 수 있어요");return}if(innerWidth<=700)mgs(0);closeShop();pinPos=Cesium.Cartesian3.fromDegrees(x.lon,x.lat,(x.top||0)+2);dirty=true;flyTo(Cesium.Cartesian3.fromDegrees(x.lon,x.lat,2),180)};
  $("de").onclick=()=>shopForm(x);
  $("df").onclick=()=>{fin(x);rfr();det(id)};
  $("vok").onclick=()=>{const tv=$("vt").value,ts=tv?new Date(tv).getTime():Date.now(),rs=$("vs").value;
@@ -684,49 +690,67 @@ function det(id){
  el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{x.tk=x.tk.filter(v=>v.id!=b.dataset.r);put(x);chk(0);rfr();det(id)});
 }
 // ---- 관리 화면 (하단 탭)
+function mgs(o){$("mg").hidden=!o;document.body.classList.toggle("mgo",!!o);if(o)rMg()}
 function rMg(){
- const m=$("mg"),T=[["s","store","거래처"],["c","cal","일정"],["t","clip","업무"],["r","chart","현황"]];
- m.innerHTML=`<div class="mh"><b>${{s:"거래처",c:"일정",t:"후속 업무",r:"영업 현황"}[P.tab]}</b><button class="chip" id="mgx">${ic("pin")}지도</button></div><div id="mb"></div><nav class="mn">${T.map(t=>`<button data-t="${t[0]}" class="${P.tab===t[0]?"on":""}">${ic(t[1])}<span>${t[2]}</span></button>`).join("")}</nav>`;
- $("mgx").onclick=()=>m.hidden=true;
+ const m=$("mg"),T=[["s","store","거래처"],["c","cal","일정"],["t","clip","업무"]];
+ m.innerHTML=`<div class="mh"><b>${{s:"거래처",c:"일정",t:"후속 업무"}[P.tab]}</b><span><button class="chip" id="mlo" title="${esc(cuMail)}">${ic("out")}로그아웃</button> <button class="chip" id="mgx">${ic("x")}닫기</button></span></div><div id="mb"></div><nav class="mn">${T.map(t=>`<button data-t="${t[0]}" class="${P.tab===t[0]?"on":""}">${ic(t[1])}<span>${t[2]}</span></button>`).join("")}</nav>`;
+ $("mgx").onclick=()=>mgs(0);
+ $("mlo").onclick=()=>{if(window.FB&&confirm("로그아웃할까요?"))FB.logout().then(()=>location.reload())};
  m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{P.tab=b.dataset.t;rMg()});
- ({s:tS,c:tC,t:tT,r:tR})[P.tab]();
-}
+ ({s:tS,c:tC,t:tT})[P.tab]()}
+const grps=()=>[...new Set(A().map(x=>x.gp).filter(Boolean))].sort();
 function flt(){const q=P.q.trim().toLowerCase(),t=td();
- let l=A().filter(x=>(!P.cat||x.ct===P.cat)&&(!P.st||x.st===P.st)&&(!q||[x.name,x.addr,x.ow,x.tel,x.ot,x.memo,x.bn].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!P.lg||(x.st!=="x"&&(!lastV(x)||diff(t,lastV(x))>=LONG))));
+ let l=A().filter(x=>(!P.cat||x.ct===P.cat)&&(!P.st||x.st===P.st)&&(!P.gp||x.gp===P.gp)&&(!q||[x.name,x.addr,x.ow,x.tel,x.ot,x.memo,x.bn,x.gp].some(v=>v&&String(v).toLowerCase().includes(q)))&&(!P.lg||(x.st!=="x"&&(!lastV(x)||diff(t,lastV(x))>=LONG))));
  if(P.near){const o=org();return l.map(x=>[dm(x,o),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1])}
  return l.slice().sort((a,b)=>a.name>b.name?1:-1)}
-function rowS(x,txt){return `<button class="rw" data-i="${x.id}"><span class="dt" style="background:${STS[x.st][1]}"></span><span class="rb"><b>${esc(x.name)}</b><span class="sub">${txt}</span></span></button>`}
+function rowS(x,txt,pk){const on=P.pk.has(x.id);return `<button class="rw" data-i="${x.id}">${pk?`<span class="ck ${on?"on":""}" style="margin-top:0">${on?ic("check"):""}</span>`:`<span class="dt" style="background:${STS[x.st][1]}"></span>`}<span class="rb"><b>${esc(x.name)}</b><span class="sub">${txt}</span></span></button>`}
 function lst(){
  const l=flt(),o=P.near?org():null,box=$("ml");dirty=true;
- box.innerHTML=`<div class="sub" style="margin:2px 0 8px">${l.length}곳${P.near?" · 기준: "+(gll?"내 위치":"지도 중심"):""}</div>`+(l.length?l.slice(0,100).map(x=>rowS(x,`${esc(STS[x.st][0])} · ${esc(x.ct)}${o?" · "+fmt(dm(x,o)):""}<br>${esc(x.addr||x.bn||"")}<br>최근 ${lastV(x)||"없음"}${x.nx?" · 다음 "+x.nx:""}${isOver(x)?' <i class="od">기한 지남</i>':""}`)).join(""):'<p class="sub">조건에 맞는 거래처가 없어요. 지도에서 건물을 눌러 거래처를 등록해 보세요.</p>');
- bindI(box)}
+ box.innerHTML=`<div class="sub" style="margin:2px 0 8px">${l.length}곳${P.near?" · 기준: "+(gll?"내 위치":"지도 중심"):""}</div>`+(l.length?l.slice(0,100).map(x=>rowS(x,`${esc(STS[x.st][0])} · ${esc(x.ct)}${x.gp?" · "+esc(x.gp):""}${o?" · "+fmt(dm(x,o)):""}<br>${esc(x.addr||x.bn||"")}<br>최근 ${lastV(x)||"없음"}${x.nx?" · 다음 "+x.nx:""}${isOver(x)?' <i class="od">기한 지남</i>':""}`,P.pick)).join(""):'<p class="sub">조건에 맞는 거래처가 없어요. 지도에서 건물을 눌러 거래처를 등록해 보세요.</p>');
+ if(P.pick){box.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{const i=e.dataset.i;P.pk.has(i)?P.pk.delete(i):P.pk.add(i);lst()});if($("gc"))$("gc").textContent=P.pk.size}else bindI(box)}
+function bar(){
+ const g=$("gb");if(!P.pick){g.innerHTML="";return}
+ g.innerHTML=`<div class="bx"><div class="sub">선택 <b id="gc">${P.pk.size}</b>곳 · 목록을 눌러 고르세요 <button class="chip" id="ga">현재 목록 전체</button></div><div class="fr" style="margin-top:6px"><input id="gn" list="gl2" maxlength="20" placeholder="그룹 이름 (예: 강남 월요일 코스)"><datalist id="gl2">${grps().map(g=>`<option value="${esc(g)}">`).join("")}</datalist></div><div class="fr"><button class="chip" id="gs">${ic("plus")}그룹으로 저장</button><button class="chip" id="gr">그룹 해제</button></div></div>`;
+ $("ga").onclick=()=>{flt().slice(0,100).forEach(x=>P.pk.add(x.id));lst()};
+ const ap=v=>{if(!P.pk.size){toast("거래처를 먼저 선택해 주세요");return}const n=P.pk.size;A().forEach(x=>{if(P.pk.has(x.id)){x.gp=v;put(x)}});toast(v?n+"곳을 '"+v+"' 그룹에 저장했어요":n+"곳의 그룹을 해제했어요");P.pk=new Set();tS()};
+ $("gs").onclick=()=>{const v=$("gn").value.trim();if(!v){toast("그룹 이름을 입력해 주세요");return}ap(v)};
+ $("gr").onclick=()=>ap("")}
 function tS(){
- $("mb").innerHTML=`<div class="fr"><input id="pq" type="search" placeholder="이름·주소·담당자·전화·메모 검색" value="${esc(P.q)}"></div>
+ if(P.gp&&!grps().includes(P.gp))P.gp="";
+ $("mb").innerHTML=`<div class="fr"><input id="pq" type="search" placeholder="이름·주소·담당자·전화·메모·그룹 검색" value="${esc(P.q)}"></div>
  <div class="fr"><select id="pc"><option value="">전체 업종</option>${op(IND,P.cat)}</select><select id="ps"><option value="">전체 상태</option>${Object.entries(STS).map(([k,v])=>`<option value="${k}" ${P.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></div>
- <div class="fr"><button class="chip ${P.near?"on":""}" id="pn">${ic("loc")}가까운 순</button><button class="chip ${P.lg?"on":""}" id="pl">${ic("clock")}${LONG}일+ 미방문</button><button class="chip" id="pr">${ic("route")}경로 추천</button></div><div id="ml"></div>`;
+ <div class="fr"><select id="pg"><option value="">전체 그룹</option>${op(grps(),P.gp)}</select><button class="chip ${P.pick?"on":""}" id="pk">${ic("check")}선택·그룹 저장</button></div>
+ <div class="fr"><button class="chip ${P.near?"on":""}" id="pn">${ic("loc")}가까운 순</button><button class="chip ${P.lg?"on":""}" id="pl">${ic("clock")}${LONG}일+ 미방문</button><button class="chip" id="pr">${ic("route")}경로 추천</button></div><div id="gb"></div><div id="ml"></div>`;
  let tm;$("pq").oninput=e=>{P.q=e.target.value;clearTimeout(tm);tm=setTimeout(lst,150)};
- $("pc").onchange=e=>{P.cat=e.target.value;lst()};$("ps").onchange=e=>{P.st=e.target.value;lst()};
+ $("pc").onchange=e=>{P.cat=e.target.value;lst()};$("ps").onchange=e=>{P.st=e.target.value;lst()};$("pg").onchange=e=>{P.gp=e.target.value;lst()};
+ $("pk").onclick=()=>{P.pick=P.pick?0:1;P.pk=new Set();tS()};
  $("pn").onclick=e=>{P.near=P.near?0:1;e.currentTarget.classList.toggle("on",!!P.near);lst()};
  $("pl").onclick=e=>{P.lg=P.lg?0:1;e.currentTarget.classList.toggle("on",!!P.lg);lst()};
- $("pr").onclick=()=>{const l=flt(),d=l.filter(x=>x.st!=="x"&&x.nx&&x.nx<=td());route(d.length?d:l.slice(0,8))};
- lst()}
+ $("pr").onclick=()=>{const l=P.pick&&P.pk.size?A().filter(x=>P.pk.has(x.id)):flt(),d=l.filter(x=>x.st!=="x"&&x.nx&&x.nx<=td());route(P.pick&&P.pk.size?l:d.length?d:l.slice(0,8))};
+ bar();lst()}
 function tC(){
- const b=$("mb"),y=P.mo.getFullYear(),mo=P.mo.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),t=td(),sc={},dn={},L=A();
- L.forEach(x=>{if(x.nx&&x.st!=="x")sc[x.nx]=(sc[x.nx]||0)+1;x.vs.forEach(v=>{const d=ds(new Date(v.ts));dn[d]=(dn[d]||0)+1})});
- let g="日月火水木金土".split("").map((c,i)=>`<span class="w">${"일월화수목금토"[i]}</span>`).join("");for(let i=0;i<first;i++)g+="<span></span>";
- for(let d=1;d<=dim;d++){const s=y+"-"+pad(mo+1)+"-"+pad(d);g+=`<button class="cd ${s===P.sel?"on":""} ${s===t?"tdy":""}" data-d="${s}">${d}<i>${sc[s]?`<em class="a">${sc[s]}</em>`:""}${dn[s]?`<em class="b">${dn[s]}</em>`:""}</i></button>`}
- const pl=L.filter(x=>x.nx===P.sel&&x.st!=="x"),dd=L.filter(x=>x.vs.some(v=>ds(new Date(v.ts))===P.sel)),cand=L.filter(x=>x.st!=="x"&&x.nx!==P.sel).sort((a,b)=>a.name>b.name?1:-1);
- b.innerHTML=`<div class="fr" style="justify-content:space-between"><button class="chip" id="cp" aria-label="이전 달">${ic("l")}</button><b style="font-weight:400;font-size:18px">${y}년 ${mo+1}월</b><button class="chip" id="cn" aria-label="다음 달">${ic("r")}</button></div>
- <div class="cal">${g}</div><div class="sub" style="margin-bottom:6px"><em class="od" style="font-style:normal">예정</em> 방문 예정 · <span class="bd" style="background:#BFDBFE;color:#1E3A8A">완료</span> 방문 완료</div>
- <div class="fr" style="justify-content:space-between"><b style="font-weight:400">${P.sel}${P.sel===t?" · 오늘":P.sel<t?" · 지난 날짜":""}</b><span><button class="chip" id="cb">${ic("bell")}알림</button> ${pl.length>1?`<button class="chip" id="cr">${ic("route")}경로</button>`:""}</span></div>
- ${pl.map(x=>`<div class="rw2"><button class="ck" data-k="${x.id}" aria-label="방문 완료 체크"></button><div class="rb" data-i="${x.id}"><b>${esc(x.name)}</b><span class="sub">${esc(x.addr||x.bn||"")}${P.sel<t?' <i class="od">기한 지남</i>':""}</span></div><button class="chip" data-u="${x.id}" aria-label="일정 해제">${ic("x")}</button></div>`).join("")}
+ const b=$("mb"),y=P.mo.getFullYear(),mo=P.mo.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),t=td(),sc={},dn={},tc={},L=A();
+ L.forEach(x=>{if(x.nx&&x.st!=="x")sc[x.nx]=(sc[x.nx]||0)+1;x.vs.forEach(v=>{const d=ds(new Date(v.ts));dn[d]=(dn[d]||0)+1});x.tk.forEach(k=>{if(k.due&&!k.dn)tc[k.due]=(tc[k.due]||0)+1})});
+ let g="일월화수목금토".split("").map(c=>`<span class="w">${c}</span>`).join("");for(let i=0;i<first;i++)g+="<span></span>";
+ for(let d=1;d<=dim;d++){const s=y+"-"+pad(mo+1)+"-"+pad(d);g+=`<button class="cd ${s===P.sel?"on":""} ${s===t?"tdy":""}" data-d="${s}">${d}<i>${sc[s]?`<em class="a">${sc[s]}</em>`:""}${dn[s]?`<em class="b">${dn[s]}</em>`:""}${tc[s]?`<em class="c">${tc[s]}</em>`:""}</i></button>`}
+ const pl=L.filter(x=>x.nx===P.sel&&x.st!=="x"),dd=L.filter(x=>x.vs.some(v=>ds(new Date(v.ts))===P.sel)),
+  tk=L.flatMap(x=>x.tk.filter(k=>k.due===P.sel).map(k=>[x,k])),cand=L.filter(x=>x.st!=="x"&&x.nx!==P.sel).sort((a,b)=>a.name>b.name?1:-1),all=L.slice().sort((a,b)=>a.name>b.name?1:-1);
+ b.innerHTML=`<div class="fr" style="justify-content:space-between"><button class="chip" id="cp" aria-label="이전 달">${ic("l")}</button><b style="font-size:17px">${y}년 ${mo+1}월</b><button class="chip" id="cn" aria-label="다음 달">${ic("r")}</button></div>
+ <div class="cal">${g}</div><div class="sub" style="margin-bottom:6px"><em class="od" style="font-style:normal">예정</em> 방문 예정 · <span class="bd" style="background:#BFDBFE;color:#1E3A8A">완료</span> 방문 완료 · <span class="bd" style="border:1px solid #2563EB;color:#2563EB">업무</span> 마감</div>
+ <div class="fr" style="justify-content:space-between"><b>${P.sel}${P.sel===t?" · 오늘":P.sel<t?" · 지난 날짜":""}</b><span><button class="chip" id="cb">${ic("bell")}알림</button> ${pl.length>1?`<button class="chip" id="cr">${ic("route")}경로</button>`:""}</span></div>
+ ${pl.map(x=>`<div class="rw2"><button class="ck" data-k="${x.id}" aria-label="방문 완료 체크"></button><div class="rb" data-i="${x.id}"><b>방문 · ${esc(x.name)}</b><span class="sub">${esc(x.addr||x.bn||"")}${P.sel<t?' <i class="od">기한 지남</i>':""}</span></div><button class="chip" data-u="${x.id}" aria-label="일정 해제">${ic("x")}</button></div>`).join("")}
  ${dd.map(x=>`<div class="rw2"><span class="bd" style="background:#93C5FD;color:#1E3A8A">완료</span><div class="rb" data-i="${x.id}"><b>${esc(x.name)}</b></div></div>`).join("")}
- ${pl.length||dd.length?"":'<p class="sub">이 날짜의 일정이 없어요.</p>'}
- ${cand.length?`<div class="fr" style="margin-top:10px"><select id="rs" aria-label="거래처 선택">${cand.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select><button class="chip" id="ra">${ic("plus")}방문 예약</button></div>`:""}`;
+ ${tk.map(([x,k])=>`<div class="rw2"><button class="ck ${k.dn?"on":""}" data-q="${x.id}" data-p="${k.id}" aria-label="업무 완료 체크">${k.dn?ic("check"):""}</button><div class="rb" data-i="${x.id}"><b>${esc(k.t)}</b><span class="sub">${esc(x.name)} · ${k.ty}</span></div></div>`).join("")}
+ ${pl.length||dd.length||tk.length?"":'<p class="sub">이 날짜의 일정이 없어요.</p>'}
+ ${all.length?`<p class="h">${P.sel} 업무 추가</p><div class="fr"><select id="tsh" aria-label="거래처">${all.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select><select id="tty" aria-label="업무 종류" style="flex:0 0 96px">${op(TY,"기타")}</select></div><div class="fr"><input id="ttx" maxlength="60" placeholder="업무 내용 (예: 견적서 발송)"><button class="chip" id="tad">${ic("plus")}추가</button></div>`:'<p class="sub">거래처를 먼저 등록해 주세요.</p>'}
+ ${cand.length?`<p class="h">${P.sel} 방문 예약</p><div class="fr"><select id="rs" aria-label="거래처 선택">${cand.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select><button class="chip" id="ra">${ic("plus")}방문 예약</button></div>`:""}`;
  $("cp").onclick=()=>{P.mo=new Date(y,mo-1,1);tC()};$("cn").onclick=()=>{P.mo=new Date(y,mo+1,1);tC()};
  b.querySelectorAll(".cd").forEach(e=>e.onclick=()=>{P.sel=e.dataset.d;tC()});bindI(b);
  b.querySelectorAll("[data-k]").forEach(e=>e.onclick=()=>{fin(L.find(x=>x.id===e.dataset.k));tC()});
+ b.querySelectorAll("[data-q]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();const x=L.find(v=>v.id===e.dataset.q),k=x.tk.find(v=>v.id==e.dataset.p);k.dn=k.dn?0:1;put(x);chk(0);tC()});
  b.querySelectorAll("[data-u]").forEach(e=>e.onclick=()=>{const x=L.find(v=>v.id===e.dataset.u);x.nx="";put(x);chk(0);tC()});
+ if($("tad"))$("tad").onclick=()=>{const tx=$("ttx").value.trim(),x=L.find(v=>v.id===$("tsh").value);if(!tx){toast("업무 내용을 입력해 주세요");return}
+  x.tk.push({id:Date.now(),t:tx,ty:$("tty").value,due:P.sel,dn:0});put(x);chk(0);toast(x.name+" · "+P.sel+" 업무 추가");tC()};
  if($("ra"))$("ra").onclick=()=>{const x=L.find(v=>v.id===$("rs").value);x.nx=P.sel;put(x);chk(0);toast(x.name+" · "+P.sel+" 방문 예약");tC()};
  if($("cr"))$("cr").onclick=()=>route(pl);
  $("cb").onclick=()=>{if(!("Notification" in window)){toast("이 브라우저는 알림을 지원하지 않아요");return}
@@ -739,19 +763,6 @@ function tT(){
  (l.length?l.map(([x,k])=>`<div class="rw2"><button class="ck ${k.dn?"on":""}" data-x="${x.id}" data-k="${k.id}" aria-label="완료 체크">${k.dn?ic("check"):""}</button><div class="rb" data-i="${x.id}"><b>${esc(k.t)}</b><span class="sub">${esc(x.name)} · ${k.ty}${k.due?" · 마감 "+k.due:""}${!k.dn&&k.due&&k.due<t?' <i class="od">기한 지남</i>':""}</span></div></div>`).join(""):'<p class="sub">업무가 없어요. 거래처 상세에서 견적서·샘플·문의 업무를 추가해 보세요.</p>');
  $("tdn").onclick=()=>{P.dn=P.dn?0:1;tT()};bindI($("mb"));
  $("mb").querySelectorAll("[data-k]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();const x=L.find(v=>v.id===e.dataset.x),k=x.tk.find(v=>v.id==e.dataset.k);k.dn=k.dn?0:1;put(x);chk(0);tT()})}
-function tR(){
- const L=A(),t=td(),mo=t.slice(0,7),n=L.length,ov=L.filter(isOver).length;let mv=0,fd=0;
- L.forEach(x=>x.vs.forEach(v=>{if(ds(new Date(v.ts)).startsWith(mo)){mv++;if(v.f)fd++}}));
- const nw=L.filter(x=>diff(t,ds(new Date(x.cr)))<=LONG).length,rate=fd+ov?Math.round(fd/(fd+ov)*100):0,cs={};
- L.forEach(x=>cs[x.st]=(cs[x.st]||0)+1);
- const top=L.filter(x=>x.vs.length).sort((a,b)=>b.vs.length-a.vs.length).slice(0,5);
- const lg=L.filter(x=>x.st!=="x"&&(!lastV(x)||diff(t,lastV(x))>=LONG)).sort((a,b)=>(lastV(a)||"0")>(lastV(b)||"0")?1:-1);
- $("mb").innerHTML=`<div class="sg"><div>전체 거래처<b>${n}곳</b></div><div>신규(${LONG}일 내) / 기존<b>${nw} / ${n-nw}</b></div><div>이번 달 방문<b>${mv}회</b></div><div>예정 방문 완료율<b>${rate}%</b></div></div>
- <p class="sub" style="margin-top:6px">완료율 = 예정 방문 완료 ÷ (완료 + 기한 지난 거래처)</p>
- <p class="h">거래 상태별</p>${Object.entries(STS).map(([k,v])=>`<div class="fr"><span style="width:72px;font-size:13px">${v[0]}</span><div style="flex:1"><div class="bar" style="width:${n?(cs[k]||0)/n*100:0}%;min-width:${cs[k]?4:0}px;background:${v[1]}"></div></div><span class="sub">${cs[k]||0}</span></div>`).join("")}
- <p class="h">방문 횟수 상위</p>${top.length?top.map(x=>rowS(x,`${x.vs.length}회 · 최근 ${lastV(x)}`)).join(""):'<p class="sub">아직 방문 기록이 없어요.</p>'}
- <p class="h">${LONG}일 이상 미방문 (${lg.length}곳)</p>${lg.length?lg.slice(0,10).map(x=>rowS(x,lastV(x)?`최근 ${lastV(x)} (${diff(t,lastV(x))}일 전)`:"방문 기록 없음")).join(""):'<p class="sub">모두 최근에 방문했어요.</p>'}`;
- $("mb").insertAdjacentHTML("beforeend",`<p class="h">계정</p><div class="fr"><span class="sub" style="flex:1">${esc(cuMail)}</span><button class="chip" id="lo">로그아웃</button></div>`);$("lo").onclick=()=>{if(window.FB)FB.logout().then(()=>location.reload())};bindI($("mb"))}
 // 버튼 아이콘 (무채색) 적용 · 주기 점검
 $("fab").innerHTML=ic("menu")+'<b id="bd" hidden></b>';
 $("qb").innerHTML=ic("search");$("loc").innerHTML=ic("loc")+"내 위치";$("mz").innerHTML=ic("ruler")+"거리재기";
