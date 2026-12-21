@@ -105,6 +105,7 @@ body.mgo #ssheet{left:auto;right:0;width:var(--mw);top:0;max-height:none;border-
 body.mgo #zoom{right:12px}body.mgo #sb{right:96px}body.mgo #ssheet{left:0;width:auto;top:auto;max-height:86%;border-radius:22px 22px 0 0}}
 .cd em.c{background:transparent;border:1px solid #2563EB;color:#2563EB;line-height:12px}.cd.on em.c{color:#fff;border-color:#fff}
 .mh b,.rb b,.lgc b,.h,.sg b{font-weight:700}
+#lgf{display:flex;flex-direction:column;gap:8px;margin-top:10px}#lgf[hidden]{display:none}#lgf .chip{width:100%;text-align:center;justify-content:center}#lge{color:#1D4ED8;font-size:13px;min-height:16px;margin:2px 0!important}
 </style>
 </head>
 <body>
@@ -117,7 +118,7 @@ body.mgo #zoom{right:12px}body.mgo #sb{right:96px}body.mgo #ssheet{left:0;width:
 <div id="slbl" style="position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden"></div>
 <div id="lbl" style="position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden"></div>
 <div id="mypos" style="display:none;position:absolute;left:0;top:0;z-index:3;pointer-events:none"><div style="width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#4D96FF;border:3px solid #fff;box-shadow:0 0 0 6px rgba(77,150,255,.3)"></div></div>
-<button id="fab" aria-label="거래처 관리"></button><div id="lg"><div class="lgc"><b>동네딜 영업관리</b><p id="lgm">불러오는 중…</p><button class="go" id="lgb" hidden>Google로 로그인</button></div></div><div id="mg" hidden></div><div id="tt" role="status"></div>
+<button id="fab" aria-label="거래처 관리"></button><div id="lg"><div class="lgc"><b>동네딜 영업관리</b><p id="lgm">불러오는 중…</p><form id="lgf" hidden><input id="lid" autocomplete="username" autocapitalize="none" maxlength="60" placeholder="아이디 (영문·숫자) 또는 이메일"><input id="lpw" type="password" autocomplete="current-password" maxlength="60" placeholder="비밀번호 (6자 이상)"><p id="lge" role="alert"></p><button class="go" id="lgo" type="submit" style="width:100%">로그인</button><button type="button" class="chip" id="lmk">계정 만들기</button><button type="button" class="chip" id="lgg">Google로 로그인</button></form></div></div><div id="mg" hidden></div><div id="tt" role="status"></div>
 <div id="sheet" role="dialog"></div>
 <div id="ssheet" role="dialog"></div>
 <div id="lb3" style="display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);align-items:center;justify-content:center"><img alt="" style="max-width:96%;max-height:92%;border-radius:12px"></div>
@@ -693,8 +694,9 @@ function det(id){
 function mgs(o){$("mg").hidden=!o;document.body.classList.toggle("mgo",!!o);if(o)rMg()}
 function rMg(){
  const m=$("mg"),T=[["s","store","거래처"],["c","cal","일정"],["t","clip","업무"]];
- m.innerHTML=`<div class="mh"><b>${{s:"거래처",c:"일정",t:"후속 업무"}[P.tab]}</b><span><button class="chip" id="mlo" title="${esc(cuMail)}">${ic("out")}로그아웃</button> <button class="chip" id="mgx">${ic("x")}닫기</button></span></div><div id="mb"></div><nav class="mn">${T.map(t=>`<button data-t="${t[0]}" class="${P.tab===t[0]?"on":""}">${ic(t[1])}<span>${t[2]}</span></button>`).join("")}</nav>`;
+ m.innerHTML=`<div class="mh"><b>${{s:"거래처",c:"일정",t:"후속 업무"}[P.tab]}</b><span><button class="chip" id="mpw">비밀번호</button> <button class="chip" id="mlo" title="${esc(cuMail)}">${ic("out")}로그아웃</button> <button class="chip" id="mgx">${ic("x")}닫기</button></span></div><div id="mb"></div><nav class="mn">${T.map(t=>`<button data-t="${t[0]}" class="${P.tab===t[0]?"on":""}">${ic(t[1])}<span>${t[2]}</span></button>`).join("")}</nav>`;
  $("mgx").onclick=()=>mgs(0);
+ $("mpw").onclick=()=>{const p=prompt("이 계정("+cuMail+")으로 로그인할 비밀번호를 정해 주세요 (6자 이상)");if(!p||!window.FB)return;FB.linkPw(p).then(()=>toast("비밀번호를 설정했어요. 이제 "+cuMail+" 과 이 비밀번호로 로그인할 수 있어요",5000)).catch(e=>toast(e.code==="auth/provider-already-linked"?"이미 비밀번호가 설정돼 있어요":e.code==="auth/weak-password"?"비밀번호는 6자 이상이어야 해요":"설정 실패: "+(e.code||e.message),5000))};
  $("mlo").onclick=()=>{if(window.FB&&confirm("로그아웃할까요?"))FB.logout().then(()=>location.reload())};
  m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{P.tab=b.dataset.t;rMg()});
  ({s:tS,c:tC,t:tT})[P.tab]()}
@@ -771,7 +773,7 @@ setInterval(()=>chk(2),300000);
 // ===== 로그인 · 클라우드 동기화 (Firebase) =====
 let cu=null,cuMail="",cloudShops=new Map(),cloudPh=new Map(),unsub=null,phSig={},dbLoaded=0,firstApply=0;
 const sig=a=>(a||[]).map(u=>u.length).join(",");
-function lgMsg(m,btn){$("lgm").textContent=m;$("lgb").hidden=!btn}
+function lgMsg(m,btn){$("lgm").textContent=m;$("lgf").hidden=!btn}
 function cloudPut(o){const s=sig(o.ph);FB.put(cu,o,s!==phSig[o.id]);phSig[o.id]=s}
 function cloudDel(id){FB.del(cu,id);delete phSig[id]}
 function applyCloud(){
@@ -782,8 +784,14 @@ function applyCloud(){
  SH=out;SH.forEach(N);dirty=true;SV.forEach(v=>{v.nm=null;v.k=null});rfr();chk(firstApply?0:1);firstApply=1}
 function startAuth(){
  if(!window.FB){lgMsg("로그인 서비스를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.",false);return}
- $("lgb").onclick=()=>{lgMsg("로그인 창을 여는 중…",false);FB.login().catch(e=>{const c=e&&e.code||"";
-  lgMsg(c==="auth/unauthorized-domain"?"Firebase 승인된 도메인에 "+location.host+" 을 추가해 주세요.":c==="auth/popup-blocked"?"팝업이 차단됐어요. 허용 후 다시 눌러 주세요.":c==="auth/popup-closed-by-user"?"로그인 창이 닫혔어요. 다시 눌러 주세요.":"로그인 실패 ("+(c||e.message)+")",true)})};
+ const E={"auth/unauthorized-domain":"Firebase 승인된 도메인에 "+location.host+" 을 추가해 주세요.","auth/popup-blocked":"팝업이 차단됐어요. 허용 후 다시 눌러 주세요.","auth/popup-closed-by-user":"로그인 창이 닫혔어요.","auth/invalid-credential":"아이디 또는 비밀번호가 맞지 않아요.","auth/wrong-password":"아이디 또는 비밀번호가 맞지 않아요.","auth/user-not-found":"아이디 또는 비밀번호가 맞지 않아요.","auth/invalid-email":"아이디 형식이 올바르지 않아요.","auth/email-already-in-use":"이미 있는 아이디예요.","auth/weak-password":"비밀번호는 6자 이상이어야 해요.","auth/too-many-requests":"시도가 너무 많아요. 잠시 후 다시 해 주세요.","auth/operation-not-allowed":"Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요.","auth/network-request-failed":"인터넷 연결을 확인해 주세요."};
+ const er=e=>{$("lge").textContent=E[e&&e.code]||"로그인 실패 ("+(e&&(e.code||e.message))+")"};let mk=0;
+ $("lgf").onsubmit=ev=>{ev.preventDefault();const id=$("lid").value.trim(),pw=$("lpw").value;
+  if(!id||!pw){$("lge").textContent="아이디와 비밀번호를 입력해 주세요.";return}
+  if(!id.includes("@")&&!/^[A-Za-z0-9._-]{3,30}$/.test(id)){$("lge").textContent="아이디는 영문·숫자·._- 3자 이상으로 입력해 주세요.";return}
+  $("lge").textContent="";(mk?FB.signup:FB.loginPw)(id.includes("@")?id:id+"@dongne-deal.app",pw).catch(er)};
+ $("lmk").onclick=()=>{mk=mk?0:1;$("lgo").textContent=mk?"계정 만들기":"로그인";$("lmk").textContent=mk?"이미 계정이 있어요":"계정 만들기";$("lpw").autocomplete=mk?"new-password":"current-password";$("lge").textContent=""};
+ $("lgg").onclick=()=>{$("lge").textContent="";FB.login().catch(er)};
  FB.onUser(u=>{
   if(unsub){unsub();unsub=null}
   if(!u){cu=null;$("lg").hidden=false;lgMsg("로그인하고 거래처 데이터를 어디서나 이어서 보세요.",true);return}
@@ -803,7 +811,7 @@ const app=a.initializeApp({apiKey:"AIzaSyD7IRyHPTKdUsAjxNXp-dzAoQi45Zu31zw",auth
 const auth=u.getAuth(app);let db;
 try{db=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()}),ignoreUndefinedProperties:true})}catch(e){db=f.initializeFirestore(app,{ignoreUndefinedProperties:true})}
 const col=(uid,n)=>f.collection(db,"users",uid,n),dc=(uid,n,id)=>f.doc(db,"users",uid,n,id),er=e=>dispatchEvent(new CustomEvent("fberr",{detail:e.message}));
-window.FB={onUser:cb=>u.onAuthStateChanged(auth,cb),login:()=>u.signInWithPopup(auth,new u.GoogleAuthProvider()),logout:()=>u.signOut(auth),
+window.FB={onUser:cb=>u.onAuthStateChanged(auth,cb),loginPw:(e,p)=>u.signInWithEmailAndPassword(auth,e,p),signup:(e,p)=>u.createUserWithEmailAndPassword(auth,e,p),linkPw:p=>{const c=auth.currentUser;return u.linkWithCredential(c,u.EmailAuthProvider.credential(c.email,p))},login:()=>u.signInWithPopup(auth,new u.GoogleAuthProvider()),logout:()=>u.signOut(auth),
  watch(uid,a1,b1){const x1=f.onSnapshot(col(uid,"shops"),s=>a1(s.docs.map(d=>d.data())),e=>a1(null,e)),x2=f.onSnapshot(col(uid,"photos"),s=>b1(s.docs.map(d=>({id:d.id,ph:d.data().ph||[]}))),e=>b1(null,e));return()=>{x1();x2()}},
  put(uid,o,wp){const{ph,...r}=o,p=[f.setDoc(dc(uid,"shops",o.id),r)];if(wp)p.push(ph&&ph.length?f.setDoc(dc(uid,"photos",o.id),{ph}):f.deleteDoc(dc(uid,"photos",o.id)));Promise.all(p).catch(er)},
  del(uid,id){Promise.all([f.deleteDoc(dc(uid,"shops",id)),f.deleteDoc(dc(uid,"photos",id))]).catch(er)}};
