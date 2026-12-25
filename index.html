@@ -118,12 +118,15 @@ body.mgo #zoom{right:12px}body.mgo #sb{right:96px}body.mgo #ssheet{left:0;width:
 .rq{max-height:150px;overflow:auto;margin-bottom:6px}.rq .it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;padding:6px}
 #x,#sx,#mgx,#rp [data-a="end"]{background:#1E3A8A!important;color:#fff!important;box-shadow:0 0 0 1px #fff}
 #rp .rgo{width:100%;border:0;border-radius:6px;padding:10px;margin-bottom:6px;background:#1E3A8A;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+#mt{background:#1E3A8A!important;color:#fff!important;border-radius:8px!important;padding:10px 16px!important;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap}
+#mt .mv{margin-bottom:6px}#mt .mv b{font-size:30px;margin-right:12px}#mt .mv span{font-size:22px;font-weight:700}#mt small{opacity:.7;font-size:10px}
+#mt button{background:#ffffff2e;color:#fff;font-size:14px}#mt button.on{background:#fff!important;color:#1E3A8A!important;font-weight:700}
 </style>
 </head>
 <body>
 <div id="sb"><input id="q" type="search" placeholder="건물·장소·주소 검색" enterkeyhint="search" autocomplete="off" aria-label="검색"><button class="chip" id="qb" aria-label="검색">🔍</button><div id="qr" hidden></div></div>
 <div id="pin" style="display:none;position:absolute;left:0;top:0;z-index:3;pointer-events:none"><span style="display:block;width:16px;height:16px;border-radius:50%;background:#1D4ED8;border:3px solid #fff;box-shadow:0 0 0 3px rgba(29,78,216,.35);transform:translate(-50%,-50%)"></span></div>
-<div id="zoom"><button class="chip" id="zi" aria-label="확대">＋</button><button class="chip" id="zo" aria-label="축소">－</button><button class="chip" id="loc">내 위치</button><button class="chip" id="mz">길찾기</button></div>
+<div id="zoom"><button class="chip" id="zi" aria-label="확대">＋</button><button class="chip" id="zo" aria-label="축소">－</button><button class="chip" id="loc">내 위치</button><button class="chip" id="mz">경로검색</button></div>
 <div id="st" style="position:absolute;left:10px;top:calc(12px + env(safe-area-inset-top,0px));z-index:8;font-size:11px;background:#14305Ecc;color:#fff;padding:3px 8px;border-radius:8px;max-width:75%"></div>
 <div id="vmap"></div><svg id="ms" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></svg><div id="mt" style="display:none;position:absolute;left:10px;top:calc(92px + env(safe-area-inset-top,0px));z-index:8;background:var(--sheet);color:var(--ink);font-size:13px;padding:5px 12px;border-radius:6px"></div>
 <div id="area" style="position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--sheet);color:var(--ink);font-size:13px;padding:6px 12px;border-radius:6px;box-shadow:0 2px 0 var(--line)">지역 확인 중…</div>
@@ -207,15 +210,23 @@ function setupMeasure(){
   setPt(pickI,p,"지도에서 선택한 곳")},Cesium.ScreenSpaceEventType.LEFT_CLICK);
 }
 let rMode="foot",rKey="",rGeo=null,rSum=null,rErr=false,rTm,mtHtml="";
+const rCache=new Map();let rLast=0;
+function getRoute(mode,pts){
+ const key=mode+pts;if(rCache.has(key))return rCache.get(key);rLast=Date.now();
+ const urls=["https://routing.openstreetmap.de/routed-"+mode+"/route/v1/driving/"];if(mode==="car")urls.push("https://router.project-osrm.org/route/v1/driving/");
+ const job=Promise.any(urls.map(async u=>{const j=await(await fetch(u+pts+"?overview=full&geometries=geojson",{signal:AbortSignal.timeout(8000)})).json();if(!j.routes||!j.routes[0])throw 0;return j.routes[0]})).then(r=>{
+  const co=r.geometry.coordinates,h=(scene.globe.getHeight(Cesium.Cartographic.fromDegrees(co[0][0],co[0][1]))||0)+1;let last;
+  const geo=co.filter((c,i)=>{if(last&&i<co.length-1&&Math.hypot((c[0]-last[0])*88000,(c[1]-last[1])*111000)<6)return false;last=c;return true}).map(c=>Cesium.Cartesian3.fromDegrees(c[0],c[1],h));
+  return{geo,distance:r.distance,duration:r.duration}});
+ rCache.set(key,job);job.catch(()=>rCache.delete(key));return job;
+}
 function findRoute(){
- const key=rMode+mPts.map(p=>{const c=Cesium.Cartographic.fromCartesian(p);return Cesium.Math.toDegrees(c.longitude).toFixed(6)+","+Cesium.Math.toDegrees(c.latitude).toFixed(6)}).join(";");
+ const key=rMode+mPts.map(p=>{const c=Cesium.Cartographic.fromCartesian(p);return Cesium.Math.toDegrees(c.longitude).toFixed(5)+","+Cesium.Math.toDegrees(c.latitude).toFixed(5)}).join(";");
  if(key===rKey)return;rKey=key;rGeo=rSum=null;rErr=false;clearTimeout(rTm);if(mPts.length<2)return;
  const mode=rMode,pts=key.slice(mode.length);
- rTm=setTimeout(async()=>{try{
-  const j=await(await fetch("https://routing.openstreetmap.de/routed-"+mode+"/route/v1/driving/"+pts+"?overview=full&geometries=geojson")).json();
-  if(key!==rKey)return;const r=j.routes[0];rSum=r;
-  rGeo=r.geometry.coordinates.map(c=>Cesium.Cartesian3.fromDegrees(c[0],c[1],(scene.globe.getHeight(Cesium.Cartographic.fromDegrees(c[0],c[1]))||0)+1));
- }catch(e){if(key!==rKey)return;rErr=true}dirty=true},1100);
+ rTm=setTimeout(()=>getRoute(mode,pts).then(r=>{if(key!==rKey)return;rGeo=r.geo;rSum=r;dirty=true;drawM();
+   setTimeout(()=>{if(key===rKey)getRoute(mode==="car"?"foot":"car",pts).catch(()=>{})},1100)})
+  .catch(()=>{if(key!==rKey)return;rErr=true;dirty=true;drawM()}),rCache.has(key)?0:Math.max(50,rLast+1000-Date.now()));
 }
 function drawM(){
  const svg=$("ms"),mt=$("mt");if(!svg||!mt)return;
@@ -228,8 +239,9 @@ function drawM(){
  mPts.forEach((p,i)=>{const q=proj(p);if(q)o+=`<circle cx="${q.x}" cy="${q.y}" r="10" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${q.x}" y="${q.y+4}" text-anchor="middle" font-size="11" fill="#fff">${mLbl[i]||i+1}</text>`});
  svg.innerHTML=o;
  if(mPts.length<2){mt.style.display="none";return}
- const tx=rSum?fmt(rSum.distance)+" · 약 "+Math.max(1,Math.round(rSum.duration/60))+"분":rErr?"길을 찾지 못했어요 (점선은 직선)":"길 찾는 중…";
- const html=`<button data-m="foot" class="${rMode==="foot"?"on":""}">걸어서</button><button data-m="car" class="${rMode==="car"?"on":""}">차로</button> ${tx} <small>© OpenStreetMap</small>`;
+ const min=rSum&&Math.max(1,Math.round(rSum.duration/60));
+ const top=rSum?`<b>${min<60?min+"분":Math.floor(min/60)+"시간 "+min%60+"분"}</b><span>${fmt(rSum.distance)}</span>`:`<span>${rErr?"길을 찾지 못했어요":"길 찾는 중…"}</span>`;
+ const html=`<div class="mv">${top}</div><button data-m="foot" class="${rMode==="foot"?"on":""}">걸어서</button><button data-m="car" class="${rMode==="car"?"on":""}">차로</button><small>© OpenStreetMap</small>`;
  if(html!==mtHtml){mt.innerHTML=mtHtml=html;mt.querySelectorAll("button").forEach(b=>b.onclick=()=>{rMode=b.dataset.m;drawM()})}
  mt.style.display="";
 }
@@ -237,7 +249,7 @@ let wp=[{t:""},{t:""}],pickI=null,mLbl=[];
 const role=i=>i===0?"출발":i===wp.length-1?"도착":"경유"+(wp.length>3?i:"");
 function syncR(){const l=wp.map((w,i)=>[w.pos,role(i).replace("출발","출").replace("도착","도").replace("경유","경")]).filter(a=>a[0]);mPts=l.map(a=>a[0]);mLbl=l.map(a=>a[1]);drawM();dirty=true}
 function setPt(i,pos,t){wp[i]={t,pos};const n=wp.findIndex(w=>!w.pos);pickI=n<0?null:n;syncR();rp();
- if(n<0&&mPts.length>1)scene.camera.flyToBoundingSphere(Cesium.BoundingSphere.fromPoints(mPts),{duration:1})}
+ if(n<0&&mPts.length>1)scene.camera.flyToBoundingSphere(Cesium.BoundingSphere.fromPoints(mPts),{duration:.5})}
 function rp(){const el=$("rp");el.hidden=!mOn;if(!mOn)return;
  el.innerHTML=wp.map((w,i)=>`<div class="rr${pickI===i?" sel":""}"><b>${role(i)}</b><input id="r${i}" value="${esc(w.t)}" placeholder="장소·주소 검색"><button data-a="s" data-i="${i}">검색</button><button data-a="m" data-i="${i}">지도</button>${i===0?`<button data-a="me" data-i="0">내 위치</button>`:""}${wp.length>2?`<button data-a="x" data-i="${i}" aria-label="삭제">×</button>`:""}</div><div id="rq${i}" class="rq" hidden></div>`).join("")+`<button data-a="go" class="rgo">경로 검색</button><div class="rr"><button data-a="add">+ 경유지</button><button data-a="sw">출발↔도착</button><button data-a="clr">초기화</button><button data-a="end">닫기</button></div>${pickI===null?"":`<small>지도를 누르면 ${role(pickI)}(으)로 지정돼요</small>`}`;
  const find=i=>doSearch("r"+i,"rq"+i,r=>setPt(i,Cesium.Cartesian3.fromDegrees(r.lon,r.lat,2),r.t));
@@ -257,22 +269,24 @@ function rp(){const el=$("rp");el.hidden=!mOn;if(!mOn)return;
 async function findFirst(q){
  const m=SH.find(x=>x.name===q)||SH.find(x=>x.name.includes(q));if(m)return{t:m.name,lon:m.lon,lat:m.lat};
  const l=labels.find(a=>a.nm===q);if(l)return{t:l.nm,lon:l.lon,lat:l.lat};
- for(const type of["PLACE","ADDRESS&category=ROAD","ADDRESS&category=PARCEL"]){
+ const all=await Promise.allSettled(["PLACE","ADDRESS&category=ROAD","ADDRESS&category=PARCEL"].map(async type=>{
   const url="https://api.vworld.kr/req/search?service=search&request=search&version=2.0&crs=EPSG:4326&size=1&page=1&format=json&errorformat=json&key="+VKEY+"&domain="+DOM()+"&type="+type+"&query="+encodeURIComponent(q);
   const r=(await new Promise((ok,no)=>jsonp(url,ok,e=>no(new Error(e))))).response;
   const it=r&&r.status==="OK"&&r.result.items[0];
-  if(it&&it.point)return{t:it.title||(it.address&&(it.address.road||it.address.parcel))||q,lon:+it.point.x,lat:+it.point.y}}
+  return it&&it.point?{t:it.title||(it.address&&(it.address.road||it.address.parcel))||q,lon:+it.point.x,lat:+it.point.y}:null}));
+ if(all.every(a=>a.status==="rejected"))throw all[0].reason;
+ const hit=all.find(a=>a.value);return hit&&hit.value;
 }
 async function goRoute(btn){
  const list=wp,z=list.length-1;
  if([0,z].some(i=>!list[i].pos&&!list[i].t.trim())){toast("출발지와 도착지를 입력해 주세요");return}
  btn.disabled=true;btn.textContent="검색 중…";
- try{for(const w of list){const q=w.t.trim();if(w.pos||!q)continue;
-   const r=await findFirst(q);if(wp!==list)return;
-   if(!r){toast("'"+q+"' 검색 결과가 없어요");rp();return}
-   w.t=r.t;w.pos=Cesium.Cartesian3.fromDegrees(r.lon,r.lat,2)}
+ try{const todo=list.filter(w=>!w.pos&&w.t.trim()),found=await Promise.all(todo.map(w=>findFirst(w.t.trim())));
+  if(wp!==list)return;
+  const bad=found.findIndex(r=>!r);if(bad>=0){toast("'"+todo[bad].t+"' 검색 결과가 없어요");rp();return}
+  todo.forEach((w,i)=>{const r=found[i];w.t=r.t;w.pos=Cesium.Cartesian3.fromDegrees(r.lon,r.lat,2)});
   pickI=null;rKey="";syncR();rp();
-  scene.camera.flyToBoundingSphere(Cesium.BoundingSphere.fromPoints(mPts),{duration:1});
+  scene.camera.flyToBoundingSphere(Cesium.BoundingSphere.fromPoints(mPts),{duration:.5});
  }catch(e){toast("검색하지 못했어요: "+e.message);rp()}
 }
 function toggleMeasure(){
@@ -813,14 +827,12 @@ function tS(){
  $("mb").innerHTML=`<div class="fr"><input id="pq" type="search" placeholder="이름·주소·담당자·전화·메모·그룹 검색" value="${esc(P.q)}"></div>
  <div class="fr"><select id="pc"><option value="">전체 업종</option>${op(IND,P.cat)}</select><select id="ps"><option value="">전체 상태</option>${Object.entries(STS).map(([k,v])=>`<option value="${k}" ${P.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></div>
  <div class="fr"><select id="pg"><option value="">전체 그룹</option>${op(grps(),P.gp)}</select><button class="chip ${P.pick?"on":""}" id="pk">${ic("check")}선택·그룹 저장</button></div>
- <div class="fr"><button class="chip ${P.near?"on":""}" id="pn">${ic("loc")}가까운 순</button><button class="chip ${P.lg?"on":""}" id="pl">${ic("clock")}${LONG}일+ 미방문</button><button class="chip" id="pr">${ic("route")}경로 추천</button></div><div id="gb"></div><div id="ml"></div>`;
+ <div class="fr"><button class="chip ${P.near?"on":""}" id="pn">${ic("loc")}가까운 순</button><button class="chip ${P.lg?"on":""}" id="pl">${ic("clock")}${LONG}일+ 미방문</button></div><div id="gb"></div><div id="ml"></div>`;
  let tm;$("pq").oninput=e=>{P.q=e.target.value;clearTimeout(tm);tm=setTimeout(lst,150)};
  $("pc").onchange=e=>{P.cat=e.target.value;lst()};$("ps").onchange=e=>{P.st=e.target.value;lst()};$("pg").onchange=e=>{P.gp=e.target.value;lst()};
  $("pk").onclick=()=>{P.pick=P.pick?0:1;P.pk=new Set();tS()};
  $("pn").onclick=e=>{P.near=P.near?0:1;e.currentTarget.classList.toggle("on",!!P.near);lst()};
  $("pl").onclick=e=>{P.lg=P.lg?0:1;e.currentTarget.classList.toggle("on",!!P.lg);lst()};
- $("pr").onclick=()=>{if(!booted){toast("3D 지도가 준비된 뒤에 쓸 수 있어요");return}
-  mgs(0);closeShop();$("sheet").classList.remove("open");wp=[{t:""},{t:""}];pickI=null;mOn=true;$("mz").classList.add("on");syncR();rp();$("r0").focus()};
  bar();lst()}
 function tC(){
  const b=$("mb"),y=P.mo.getFullYear(),mo=P.mo.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),t=td(),sc={},dn={},tc={},L=A();
@@ -859,7 +871,7 @@ function tT(){
  $("mb").querySelectorAll("[data-k]").forEach(e=>e.onclick=ev=>{ev.stopPropagation();const x=L.find(v=>v.id===e.dataset.x),k=x.tk.find(v=>v.id==e.dataset.k);k.dn=k.dn?0:1;put(x);chk(0);tT()})}
 // 버튼 아이콘 (무채색) 적용 · 주기 점검
 $("fab").innerHTML=ic("menu")+'<b id="bd" hidden></b>';
-$("qb").innerHTML=ic("search");$("loc").innerHTML=ic("loc")+"내 위치";$("mz").innerHTML=ic("ruler")+"거리재기";
+$("qb").innerHTML=ic("search");$("loc").innerHTML=ic("loc")+"내 위치";$("mz").innerHTML=ic("route")+"경로검색";
 setInterval(()=>chk(2),300000);
 
 // ===== 로그인 · 클라우드 동기화 (Firebase) =====
