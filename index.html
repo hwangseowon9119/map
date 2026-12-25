@@ -807,7 +807,8 @@ function tS(){
  $("pk").onclick=()=>{P.pick=P.pick?0:1;P.pk=new Set();tS()};
  $("pn").onclick=e=>{P.near=P.near?0:1;e.currentTarget.classList.toggle("on",!!P.near);lst()};
  $("pl").onclick=e=>{P.lg=P.lg?0:1;e.currentTarget.classList.toggle("on",!!P.lg);lst()};
- $("pr").onclick=()=>{const l=P.pick&&P.pk.size?A().filter(x=>P.pk.has(x.id)):flt(),d=l.filter(x=>x.st!=="x"&&x.nx&&x.nx<=td());route(P.pick&&P.pk.size?l:d.length?d:l.slice(0,8))};
+ $("pr").onclick=()=>{if(!booted){toast("3D 지도가 준비된 뒤에 쓸 수 있어요");return}
+  mgs(0);closeShop();$("sheet").classList.remove("open");wp=[{t:""},{t:""}];pickI=null;mOn=true;$("mz").classList.add("on");syncR();rp();$("r0").focus()};
  bar();lst()}
 function tC(){
  const b=$("mb"),y=P.mo.getFullYear(),mo=P.mo.getMonth(),first=new Date(y,mo,1).getDay(),dim=new Date(y,mo+1,0).getDate(),t=td(),sc={},dn={},tc={},L=A();
