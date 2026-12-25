@@ -116,6 +116,7 @@ body.mgo #zoom{right:12px}body.mgo #sb{right:96px}body.mgo #ssheet{left:0;width:
 #rp[hidden]{display:none}.rr{display:flex;gap:4px;align-items:center;margin-bottom:5px}.rr b{font-size:12px;min-width:34px}.rr input{flex:1;min-width:0;width:auto;padding:6px}
 .rr.sel input{border-color:#2563EB}.rr button{border:0;border-radius:4px;background:var(--line);color:var(--ink);font:inherit;font-size:12px;padding:7px 6px;white-space:nowrap;cursor:pointer}
 .rq{max-height:150px;overflow:auto;margin-bottom:6px}.rq .it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;padding:6px}
+#x,#sx,#mgx,#rp [data-a="end"]{background:#1E3A8A!important;color:#fff!important;box-shadow:0 0 0 1px #fff}
 </style>
 </head>
 <body>
@@ -640,6 +641,8 @@ function doSearch(qi="q",bi="qr",pick=goResult){
  [["&type=PLACE"],["&type=ADDRESS&category=ROAD"],["&type=ADDRESS&category=PARCEL"]].forEach(a=>jsonp(base+a[0],r=>{if(id===sid)handle(r);fin()},m=>{failMsg=m;fin()}));
 }
 $("qb").onclick=()=>doSearch();
+// 지도를 누르면 검색 목록 닫기
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#vmap"))return;sid++;$("qr").hidden=true;document.querySelectorAll(".rq").forEach(b=>b.hidden=true);$("q").blur()},true);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
 $("fab").onclick=()=>mgs(1);
 $("mz").onclick=toggleMeasure;$("loc").onclick=goMe;
